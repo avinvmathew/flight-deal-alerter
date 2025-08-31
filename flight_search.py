@@ -1,0 +1,65 @@
+import os
+import requests
+from dotenv import load_dotenv
+from datetime import datetime, timedelta
+
+load_dotenv()
+
+class FlightSearch:
+    #This class is responsible for talking to the Flight Search API.
+    # class level constants
+    AMADEUS_API = os.environ.get("AMADEUS_API_KEY")
+    AMADEUS_SECRET = os.environ.get("AMADEUS_API_SECRET")
+    AMADEUS_OAUTH_TOKEN_ENDPOINT = "https://test.api.amadeus.com/v1/security/oauth2/token"
+    AMADEUS_ENDPOINT = "https://test.api.amadeus.com/v1/shopping/flight-dates"
+
+    def __init__(self):
+        self.access_token = None
+        self.get_oauth()
+        self.destination = None
+
+    # for oauth
+    def get_oauth(self):
+        """Function to get the access key(oauth) to get access each time the program runs."""
+        o_header = {
+            "Content-Type": "application/x-www-form-urlencoded",
+        }
+        o_body = {
+            "grant_type": "client_credentials",
+            "client_id": FlightSearch.AMADEUS_API,
+            "client_secret": FlightSearch.AMADEUS_SECRET,
+        }
+        oauth_post_response = requests.post(
+                                            url=FlightSearch.AMADEUS_OAUTH_TOKEN_ENDPOINT,
+                                            headers=o_header,
+                                            data=o_body
+                                    )
+        oauth_post_response.raise_for_status()
+        # print(oauth_post_response.text)
+        self.access_token = oauth_post_response.json()['access_token']
+        print(f"Access token = {self.access_token}")
+    def get_flight_deals(self):
+        # getting data
+        tomorrow = (datetime.today() + timedelta(days=1)).strftime("%Y-%m-%d")
+        six_months_later = (datetime.today() + timedelta(days=180)).strftime("%Y-%m-%d")
+        a_params = {
+            "origin": "PAR",
+            "destination": "SYD",
+            "departureDate": f"{tomorrow},{six_months_later}",
+            "maxPrice": 2500,
+            "viewBy" : "WEEK",
+        }
+        a_header = {
+            "Authorization": f"Bearer {self.access_token}",
+            "Content-Type": "application/json",
+        }
+        a_get_response = requests.get(url=FlightSearch.AMADEUS_ENDPOINT, headers=a_header, params=a_params)
+        a_get_response.raise_for_status()
+        print(a_get_response.text)
+    def get_destination_code(self, city_name):
+        code = 'Testing'
+        return code
+
+# FS_test = FlightSearch("SYD")
+# FS_test.get_flight_deals()
+
