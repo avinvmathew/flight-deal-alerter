@@ -36,8 +36,11 @@ class DataManager:
             response = requests.put(url=f"{DataManager.SHEETY_PRICES_ENDPOINT}/{city['id']}",
                                     json=new_data,
                                     headers=DataManager.SHEETY_HEADER)
-            response.raise_for_status()
-            print(response.text)
+            try:
+                response.raise_for_status()
+                print(f"✅ Updated {city['city']} -> {city['iataCode']}")
+            except requests.exceptions.HTTPError:
+                print(f"❌ Failed to update {city['city']} -> {response.text}")
 
 # DM_TEST = DataManager()
 

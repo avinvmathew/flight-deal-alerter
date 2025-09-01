@@ -12,11 +12,16 @@ class FlightSearch:
     AMADEUS_SECRET = os.environ.get("AMADEUS_API_SECRET")
     AMADEUS_OAUTH_TOKEN_ENDPOINT = "https://test.api.amadeus.com/v1/security/oauth2/token"
     AMADEUS_ENDPOINT = "https://test.api.amadeus.com/v1/shopping/flight-dates"
+    IATA_ENDPOINT = "https://test.api.amadeus.com/v1/reference-data/locations"
 
     def __init__(self):
         self.access_token = None
-        self.get_oauth()
         self.destination = None
+        self.get_oauth()
+        self.a_header = {
+            "Authorization": f"Bearer {self.access_token}",
+            "Content-Type": "application/json",
+        }
 
     # for oauth
     def get_oauth(self):
@@ -49,17 +54,23 @@ class FlightSearch:
             "maxPrice": 2500,
             "viewBy" : "WEEK",
         }
-        a_header = {
-            "Authorization": f"Bearer {self.access_token}",
-            "Content-Type": "application/json",
-        }
-        a_get_response = requests.get(url=FlightSearch.AMADEUS_ENDPOINT, headers=a_header, params=a_params)
+        a_get_response = requests.get(url=FlightSearch.AMADEUS_ENDPOINT, headers=self.a_header, params=a_params)
         a_get_response.raise_for_status()
         print(a_get_response.text)
     def get_destination_code(self, city_name):
-        code = 'Testing'
+        query_params = {
+            "keyword": city_name,
+            "subType": "CITY",
+        }
+        print(self.a_header)
+        response = requests.get(url= FlightSearch.IATA_ENDPOINT,
+                                params= query_params,
+                                headers= self.a_header)
+        response.raise_for_status()
+        code = response.json()['data'][0]['iataCode']
+        print(f"Airport code for {city_name} : {code}")
         return code
 
-# FS_test = FlightSearch("SYD")
+# FS_test = FlightSearch()
 # FS_test.get_flight_deals()
-
+# FS_test.get_destination_code("Mumbai")
