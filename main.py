@@ -7,7 +7,13 @@ from notification_manager import NotificationManager
 
 data_manager = DataManager()
 sheet_data = data_manager.get_destination_data()
-# flight_search = FlightSearch()
+destinations = []
+# print(sheet_data)
+for loc in sheet_data:
+    destinations.append(loc['iataCode'])
+print(destinations)
+
+flight_search = FlightSearch()
 
 if sheet_data[0]['iataCode'] == "":
     update_instance = FlightSearch()
@@ -16,6 +22,9 @@ if sheet_data[0]['iataCode'] == "":
     print(f"Sheet data : \n {sheet_data}")
     data_manager.destination_data = sheet_data
     data_manager.update_destination_codes()
+
+for dest in destinations:
+    flight_search.get_flight_deals(dest)
 
 
 

@@ -42,27 +42,28 @@ class FlightSearch:
         oauth_post_response.raise_for_status()
         # print(oauth_post_response.text)
         self.access_token = oauth_post_response.json()['access_token']
-        print(f"Access token = {self.access_token}")
-    def get_flight_deals(self):
+        # print(f"Access token = {self.access_token}")
+    def get_flight_deals(self, destination):
         # getting data
         tomorrow = (datetime.today() + timedelta(days=1)).strftime("%Y-%m-%d")
         two_months_later = (datetime.today() + timedelta(days=60)).strftime("%Y-%m-%d")
         six_months_later = (datetime.today() + timedelta(days=180)).strftime("%Y-%m-%d")
         a_params = {
             "originLocationCode": "LON",
-            "destinationLocationCode": "SYD",
+            "destinationLocationCode": destination,
             "departureDate": tomorrow,
             "returnDate" : two_months_later,
             "adults" : 1,
-            "currencyCode" : "USD",
+            "currencyCode" : "GBP",
             "maxPrice": 2500,
             "max" : 10,
         }
-        print(f"Access token in get_deals = {self.access_token}")
+        # print(f"Access token in get_deals = {self.access_token}")
+        print(f"Getting cheapest prices from LON -> {destination}")
         a_get_response = requests.get(url=FlightSearch.AMADEUS_ENDPOINT, headers=self.a_header, params=a_params)
         a_get_response.raise_for_status()
         cheapest_price = a_get_response.json()['data'][0]['price']['total']
-        print(f"Cheapest price from LON -> SYD = {cheapest_price}")
+        print(f"Cheapest price from LON -> {destination} = {cheapest_price} £/GBP")
         # print(a_get_response.text)
     def get_destination_code(self, city_name):
         query_params = {
@@ -78,6 +79,6 @@ class FlightSearch:
         print(f"Airport code for {city_name} : {code}")
         return code
 
-FS_test = FlightSearch()
-FS_test.get_flight_deals()
+# FS_test = FlightSearch()
+# FS_test.get_flight_deals()
 # FS_test.get_destination_code("Mumbai")
