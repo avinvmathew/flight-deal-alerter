@@ -7,24 +7,32 @@ from notification_manager import NotificationManager
 
 data_manager = DataManager()
 sheet_data = data_manager.get_destination_data()
-destinations = []
+sheet_data_inside = sheet_data['prices']
+cheapest_data = {item['iataCode'] : [item['lowestPrice'], item['id']] for item in sheet_data_inside }
+print(cheapest_data)
 # print(sheet_data)
-for loc in sheet_data:
-    destinations.append(loc['iataCode'])
-print(destinations)
 
 flight_search = FlightSearch()
 
-if sheet_data[0]['iataCode'] == "":
+if sheet_data_inside[0]['iataCode'] == "":
     update_instance = FlightSearch()
-    for row in sheet_data:
+    for row in sheet_data_inside:
         row['iataCode'] = update_instance.get_destination_code(row['city'])
     print(f"Sheet data : \n {sheet_data}")
     data_manager.destination_data = sheet_data
     data_manager.update_destination_codes()
 
-for dest in destinations:
-    flight_search.get_flight_deals(dest)
+for dest,data in cheapest_data.items():
+    full_flight_data = flight_search.get_flight_deals(dest)
+    lowest_price_now = full_flight_data['price']['total']
+    if float(lowest_price_now) < float(data[0]):
+        # change price in sheet
+        data_manager.update_lowest_price(dest,data[0],data[1],lowest_price_now)
+        #structure data
+        #alert user
+
+        # flight_data_structure = FlightData(full_flight_data)
+
 
 
 

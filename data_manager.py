@@ -22,7 +22,8 @@ class DataManager:
         )
         response.raise_for_status()
         # print(self.sheety_iata_fill_get_response.text)
-        data = response.json()['prices']
+        # print(response.json())
+        data = response.json()
         return data
     def update_destination_codes(self):
         city =""
@@ -41,6 +42,20 @@ class DataManager:
                 print(f"✅ Updated {city['city']} -> {city['iataCode']}")
             except requests.exceptions.HTTPError:
                 print(f"❌ Failed to update {city['city']} -> {response.text}")
+    def update_lowest_price(self, dest,old_price,object_id,lowest_price_now):
+        new_data = {
+            'price': {
+                'lowestPrice': lowest_price_now
+            }
+        }
+        response = requests.put(url=f"{DataManager.SHEETY_PRICES_ENDPOINT}/{object_id}",
+                                json=new_data,
+                                headers=DataManager.SHEETY_HEADER)
+        try:
+            response.raise_for_status()
+            print(f"✅ Updated {dest}'s price from {old_price} -> {lowest_price_now}")
+        except requests.exceptions.HTTPError:
+            print(f"❌ Failed to update {dest}'s price from {old_price} -> {lowest_price_now}")
 
 # DM_TEST = DataManager()
-
+# DM_TEST.get_destination_data()

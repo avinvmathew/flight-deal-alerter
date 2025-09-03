@@ -62,9 +62,12 @@ class FlightSearch:
         print(f"Getting cheapest prices from LON -> {destination}")
         a_get_response = requests.get(url=FlightSearch.AMADEUS_ENDPOINT, headers=self.a_header, params=a_params)
         a_get_response.raise_for_status()
-        cheapest_price = a_get_response.json()['data'][0]['price']['total']
+        # print(a_get_response.json())
+        cheapest_data = a_get_response.json()['data'][0]
+        cheapest_price = cheapest_data['price']['total']
         print(f"Cheapest price from LON -> {destination} = {cheapest_price} £/GBP")
         # print(a_get_response.text)
+        return cheapest_data
     def get_destination_code(self, city_name):
         query_params = {
             "keyword": city_name,
@@ -80,5 +83,5 @@ class FlightSearch:
         return code
 
 # FS_test = FlightSearch()
-# FS_test.get_flight_deals()
+# FS_test.get_flight_deals("TYO")
 # FS_test.get_destination_code("Mumbai")
