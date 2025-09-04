@@ -5,6 +5,8 @@ from data_manager import DataManager
 from flight_data import FlightData
 from notification_manager import NotificationManager
 
+ORIGIN_CITY_CODE = "LON"
+
 data_manager = DataManager()
 sheet_data = data_manager.get_destination_data()
 sheet_data_inside = sheet_data['prices']
@@ -23,15 +25,21 @@ if sheet_data_inside[0]['iataCode'] == "":
     data_manager.update_destination_codes()
 
 for dest,data in cheapest_data.items():
-    full_flight_data = flight_search.get_flight_deals(dest)
-    lowest_price_now = full_flight_data['price']['total']
+    full_flight_data = flight_search.get_flight_deals(ORIGIN_CITY_CODE,dest)
+    cheapest_flight_data = full_flight_data['data'][0]
+    lowest_price_now = cheapest_flight_data['price']['total']
     if float(lowest_price_now) < float(data[0]):
         # change price in sheet
         data_manager.update_lowest_price(dest,data[0],data[1],lowest_price_now)
-        #structure data
-        #alert user
+        # structure data
+        # alert user
 
-        # flight_data_structure = FlightData(full_flight_data)
+        flight_data_structure = FlightData(full_flight_data)
+        alert_message = flight_data_structure.create_message()
+
+        telegram_notification = NotificationManager()
+        telegram_notification.send_flight_alert(alert_message)
+
 
 
 

@@ -43,13 +43,13 @@ class FlightSearch:
         # print(oauth_post_response.text)
         self.access_token = oauth_post_response.json()['access_token']
         # print(f"Access token = {self.access_token}")
-    def get_flight_deals(self, destination):
+    def get_flight_deals(self,origin, destination):
         # getting data
         tomorrow = (datetime.today() + timedelta(days=1)).strftime("%Y-%m-%d")
         two_months_later = (datetime.today() + timedelta(days=60)).strftime("%Y-%m-%d")
         six_months_later = (datetime.today() + timedelta(days=180)).strftime("%Y-%m-%d")
         a_params = {
-            "originLocationCode": "LON",
+            "originLocationCode": origin,
             "destinationLocationCode": destination,
             "departureDate": tomorrow,
             "returnDate" : two_months_later,
@@ -63,11 +63,11 @@ class FlightSearch:
         a_get_response = requests.get(url=FlightSearch.AMADEUS_ENDPOINT, headers=self.a_header, params=a_params)
         a_get_response.raise_for_status()
         # print(a_get_response.json())
-        cheapest_data = a_get_response.json()['data'][0]
-        cheapest_price = cheapest_data['price']['total']
+        full_data = a_get_response.json()
+        cheapest_price = full_data['data'][0]['price']['total']
         print(f"Cheapest price from LON -> {destination} = {cheapest_price} £/GBP")
         # print(a_get_response.text)
-        return cheapest_data
+        return full_data
     def get_destination_code(self, city_name):
         query_params = {
             "keyword": city_name,
