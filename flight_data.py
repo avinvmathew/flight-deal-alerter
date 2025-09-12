@@ -16,7 +16,7 @@ class FlightData:
             f"✈️ *Flight Deal Alert!* ✈️\n\n"
             f"📍 *From:* {self.departure}\n"
             f"🏁 *To:* {self.arrival}\n"
-            f"💰 *Price:* ₹{self.cheapest_price}\n"
+            f"💰 *Price:* £/GBP{self.cheapest_price}\n"
             f"🪑 *Seats Left:* {self.no_of_seats_left}\n"
             f"🕒 *Duration:* {self.duration}\n"
             f"📅 *Departure Date:* {self.date}\n"

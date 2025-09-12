@@ -24,6 +24,10 @@ if sheet_data_inside[0]['iataCode'] == "":
     data_manager.destination_data = sheet_data
     data_manager.update_destination_codes()
 
+#email multiple customers
+cust_emails = data_manager.get_customer_emails()['users']
+cust_email_list = [cust['email'] for cust in cust_emails]
+
 for dest,data in cheapest_data.items():
     full_flight_data = flight_search.get_flight_deals(ORIGIN_CITY_CODE,dest)
     cheapest_flight_data = full_flight_data['data'][0]
@@ -39,6 +43,11 @@ for dest,data in cheapest_data.items():
 
         telegram_notification = NotificationManager()
         telegram_notification.send_flight_alert(alert_message)
+
+        #send message to customers
+        telegram_notification.send_email_alert_to_customers(alert_message,cust_email_list)
+
+
 
 
 

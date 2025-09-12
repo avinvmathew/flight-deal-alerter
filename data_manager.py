@@ -6,7 +6,8 @@ load_dotenv()
 
 class DataManager:
     #This class is responsible for talking to the Google Sheet.
-    SHEETY_PRICES_ENDPOINT = "https://api.sheety.co/78f79700181963b49299113292704526/copyOfFlightDeals/prices"
+    SHEETY_USERS_ENDPOINT = os.environ.get("SHEETY_USERS_ENDPOINT")
+    SHEETY_PRICES_ENDPOINT = os.environ.get("SHEETY_PRICES_ENDPOINT")
     SHEETY_BEARER_TOKEN = os.environ.get("SHEETY_BEARER_TOKEN")
     SHEETY_HEADER = {
         "Content-Type" : "application/json",
@@ -58,6 +59,15 @@ class DataManager:
             print(f"✅ Updated {dest}'s price from {old_price} -> {lowest_price_now}")
         except requests.exceptions.HTTPError:
             print(f"❌ Failed to update {dest}'s price from {old_price} -> {lowest_price_now}")
+
+    def get_customer_emails(self):
+        response = requests.get(
+            url=DataManager.SHEETY_USERS_ENDPOINT,
+            headers=DataManager.SHEETY_HEADER
+        )
+        response.raise_for_status()
+        data = response.json()
+        return data
 
 # DM_TEST = DataManager()
 # DM_TEST.get_destination_data()
